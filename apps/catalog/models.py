@@ -122,3 +122,44 @@ class Card(models.Model):
     def clean(self):
         if self.region_id and self.district_id and self.district.region_id != self.region_id:
             raise ValidationError({"district": "Tanlangan tuman bu viloyatga tegishli emas."})
+
+class CardContact(models.Model):
+    card = models.OneToOneField(
+        Card,
+        on_delete=models.CASCADE,
+        related_name="contact",
+        verbose_name="Vizitka",
+    )
+    phone = models.CharField("Telefon", max_length=20, blank=True)
+    email = models.EmailField("Email", blank=True)
+    telegram = models.CharField("Telegram", max_length=64, blank=True)
+    instagram = models.CharField("Instagram", max_length=64, blank=True)
+    youtube = models.CharField("YouTube", max_length=100, blank=True)
+    website = models.URLField("Veb-sayt", blank=True)
+    address = models.CharField("Manzil", max_length=255, blank=True)
+
+    class Meta:
+        verbose_name = "Aloqa ma'lumoti"
+        verbose_name_plural = "Aloqa ma'lumotlari"
+
+    def __str__(self):
+        return f"Aloqa: {self.card.name}"
+
+
+class CardService(models.Model):
+    card = models.ForeignKey(
+        Card,
+        on_delete=models.CASCADE,
+        related_name="services",
+        verbose_name="Vizitka",
+    )
+    title = models.CharField("Xizmat nomi", max_length=150)
+    order = models.PositiveSmallIntegerField("Tartib raqami", default=0)
+
+    class Meta:
+        verbose_name = "Xizmat"
+        verbose_name_plural = "Xizmatlar"
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.title

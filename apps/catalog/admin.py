@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Card, Category, District, Region
+from .models import Card, CardContact, CardService, Category, District, Region
 
 
 @admin.register(Region)
@@ -24,6 +24,16 @@ class CategoryAdmin(admin.ModelAdmin):
     search_fields = ("name",)
     prepopulated_fields = {"slug": ("name",)}
 
+class CardContactInline(admin.StackedInline):
+    model = CardContact
+    extra = 0
+    max_num = 1
+
+
+class CardServiceInline(admin.TabularInline):
+    model = CardService
+    extra = 1
+
 @admin.register(Card)
 class CardAdmin(admin.ModelAdmin):
     list_display = (
@@ -40,3 +50,4 @@ class CardAdmin(admin.ModelAdmin):
     search_fields = ("name", "slug", "owner__email")
     prepopulated_fields = {"slug": ("name",)}
     readonly_fields = ("views_count", "created_at", "updated_at")
+    inlines = [CardContactInline, CardServiceInline]
