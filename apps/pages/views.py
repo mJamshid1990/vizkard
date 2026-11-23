@@ -1,6 +1,8 @@
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from django.core.paginator import Paginator
 from django.http import Http404
+
+from apps.catalog.models import Card, CardStatus
 
 SAMPLE_CARDS = [
     {
@@ -119,11 +121,19 @@ SAMPLE_CARDS = [
 
 
 def home(request):
-    return render(request, "pages/home.html", {"cards": SAMPLE_CARDS[:3]})
+    featured = (
+        Card.objects.filter(status=CardStatus.APPROVED, is_featured=True)
+        .select_related("region", "district")
+        .order_by("?")[:9]
+    )
+    return render(request, "pages/home.html", {"cards": featured})
 
 
 def catalog(request):
-    paginator = Paginator(SAMPLE_CARDS, 6)
+    cards = Card.objects.filter(status=CardStatus.APPROVED).select_related(
+        "region", "district"
+    )
+    paginator = Paginator(cards, 6)
     page_obj = paginator.get_page(request.GET.get("page"))
     return render(
         request,
@@ -132,9 +142,12 @@ def catalog(request):
     )
 
 def card_detail(request, slug):
-    card = next((c for c in SAMPLE_CARDS if c["slug"] == slug), None)
-    if card is None:
-        raise Http404("Vizitka topilmadi")
+    card = get_object_or_404(
+        Card.objects.select_related("region", "district", "category", "contact")
+        .prefetch_related("services"),
+        slug=slug,
+        status=CardStatus.APPROVED,
+    )
     return render(request, "pages/card_detail.html", {"card": card})
 
 

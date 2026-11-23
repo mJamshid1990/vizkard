@@ -14,10 +14,10 @@
                     <h1 class="h3 mb-1">{{ card.name }}</h1>
                     <p class="frame-profession mb-1">{{ card.profession }}</p>
                     <p class="frame-meta small mb-2">
-                        <i class="bi bi-geo-alt"></i> {{ card.location }}
+                        <i class="bi bi-geo-alt"></i> {{ card.district.name }}, {{ card.region.name }}
                     </p>
                     <p class="frame-meta small mb-0">
-                        <i class="bi bi-eye"></i> {{ card.views }} marta ko‘rilgan
+                        <i class="bi bi-eye"></i> {{ card.views_count }} marta ko‘rilgan
                     </p>
                 </div>
             </div>
@@ -31,37 +31,74 @@
         </div>
     </div>
 
+    {% if card.services.all %}
     <div class="card border-0 shadow-sm mt-4">
         <div class="card-body p-4">
             <h2 class="h5 mb-3">Xizmatlar</h2>
             <ul class="list-unstyled mb-0">
-                {% for service in card.services %}
+                {% for service in card.services.all %}
                 <li class="mb-2">
-                    <i class="bi bi-check-circle text-primary me-2"></i>{{ service }}
+                    <i class="bi bi-check-circle text-primary me-2"></i>{{ service.title }}
                 </li>
                 {% endfor %}
             </ul>
         </div>
     </div>
- <div class="card border-0 shadow-sm mt-4">
+    {% endif %}
+
+    {% with contact=card.contact %}
+    {% if contact %}
+    <div class="card border-0 shadow-sm mt-4">
         <div class="card-body p-4">
             <h2 class="h5 mb-3">Aloqa</h2>
             <ul class="list-unstyled mb-0">
+                {% if contact.phone %}
                 <li class="mb-2">
                     <i class="bi bi-telephone text-primary me-2"></i>
-                    <a href="tel:{{ card.phone }}" class="text-decoration-none">{{ card.phone }}</a>
+                    <a href="tel:{{ contact.phone }}" class="text-decoration-none">{{ contact.phone }}</a>
                 </li>
+                {% endif %}
+                {% if contact.email %}
                 <li class="mb-2">
                     <i class="bi bi-envelope text-primary me-2"></i>
-                    <a href="mailto:{{ card.email }}" class="text-decoration-none">{{ card.email }}</a>
+                    <a href="mailto:{{ contact.email }}" class="text-decoration-none">{{ contact.email }}</a>
                 </li>
-                <li class="mb-0">
+                {% endif %}
+                {% if contact.telegram %}
+                <li class="mb-2">
                     <i class="bi bi-telegram text-primary me-2"></i>
-                    <a href="https://t.me/{{ card.telegram }}" target="_blank" rel="noopener" class="text-decoration-none">@{{ card.telegram }}</a>
+                    <a href="https://t.me/{{ contact.telegram }}" target="_blank" rel="noopener" class="text-decoration-none">@{{ contact.telegram }}</a>
                 </li>
+                {% endif %}
+                {% if contact.instagram %}
+                <li class="mb-2">
+                    <i class="bi bi-instagram text-primary me-2"></i>
+                    <a href="https://instagram.com/{{ contact.instagram }}" target="_blank" rel="noopener" class="text-decoration-none">@{{ contact.instagram }}</a>
+                </li>
+                {% endif %}
+                {% if contact.youtube %}
+                <li class="mb-2">
+                    <i class="bi bi-youtube text-primary me-2"></i>
+                    <a href="https://youtube.com/@{{ contact.youtube }}" target="_blank" rel="noopener" class="text-decoration-none">@{{ contact.youtube }}</a>
+                </li>
+                {% endif %}
+                {% if contact.website %}
+                <li class="mb-2">
+                    <i class="bi bi-globe text-primary me-2"></i>
+                    <a href="{{ contact.website }}" target="_blank" rel="noopener" class="text-decoration-none">{{ contact.website }}</a>
+                </li>
+                {% endif %}
+                {% if contact.address %}
+                <li class="mb-0">
+                    <i class="bi bi-geo-alt text-primary me-2"></i>{{ contact.address }}
+                </li>
+                {% endif %}
             </ul>
         </div>
     </div>
+    {% endif %}
+    {% endwith %}
+
     <div class="card border-0 shadow-sm mt-4">
         <div class="card-body p-4">
             <h2 class="h5 mb-3">Baholash</h2>
