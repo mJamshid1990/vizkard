@@ -60,12 +60,81 @@
     <div class="container">
         <h2 class="h3 fw-bold mb-4">Tavsiya etilgan vizitkalar</h2>
         <div class="row g-4">
-            {% for card in cards %}
-            <div class="col-md-6 col-lg-4">
-                {% include "includes/card.html" %}
+                   {% if cards %}
+        <div class="featured-slider" id="featuredSlider" role="region" aria-label="Tavsiya etilgan vizitkalar">
+            <div class="featured-track">
+                {% for card in cards %}
+                <div class="featured-item">
+                    {% include "includes/card.html" %}
+                </div>
+                {% endfor %}
             </div>
-            {% endfor %}
+            <button type="button" class="featured-btn featured-prev" aria-label="Oldingi vizitkalar">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+            <button type="button" class="featured-btn featured-next" aria-label="Keyingi vizitkalar">
+                <i class="bi bi-chevron-right"></i>
+            </button>
         </div>
+        {% else %}
+        <p class="text-muted mb-0">Hozircha tavsiya etilgan vizitkalar yo'q.</p>
+        {% endif %}
     </div>
 </section>
+<script>
+(function () {
+    var slider = document.getElementById("featuredSlider");
+    if (!slider) return;
+    var track = slider.querySelector(".featured-track");
+    var items = track.querySelectorAll(".featured-item");
+    var prev = slider.querySelector(".featured-prev");
+    var next = slider.querySelector(".featured-next");
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var timer = null;
+
+    function hasOverflow() {
+        return track.scrollWidth > track.clientWidth + 5;
+    }
+    function stepSize() {
+        var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+        return items[0].getBoundingClientRect().width + gap;
+    }
+    function go(direction) {
+        var max = track.scrollWidth - track.clientWidth;
+        var target = track.scrollLeft + direction * stepSize();
+        if (direction > 0 && track.scrollLeft >= max - 5) target = 0;
+        if (direction < 0 && track.scrollLeft <= 5) target = max;
+        track.scrollTo({ left: target });
+    }
+    function updateButtons() {
+        var show = hasOverflow();
+        prev.hidden = !show;
+        next.hidden = !show;
+    }
+    function start() {
+        if (reduceMotion || timer || !hasOverflow()) return;
+        timer = setInterval(function () { go(1); }, 5000);
+    }
+    function stop() {
+        clearInterval(timer);
+        timer = null;
+    }
+
+    prev.addEventListener("click", function () { go(-1); });
+    next.addEventListener("click", function () { go(1); });
+    slider.addEventListener("mouseenter", stop);
+    slider.addEventListener("mouseleave", start);
+    slider.addEventListener("focusin", stop);
+    slider.addEventListener("focusout", start);
+    slider.addEventListener("touchstart", stop, { passive: true });
+    slider.addEventListener("touchend", start);
+    document.addEventListener("visibilitychange", function () {
+        if (document.hidden) { stop(); } else { start(); }
+    });
+    window.addEventListener("resize", function () { updateButtons(); stop(); start(); });
+
+    updateButtons();
+    start();
+})();
+</script>
 {% endblock %}
