@@ -1,6 +1,8 @@
-from django.shortcuts import get_object_or_404, render
+from django.contrib.auth import login
+from django.shortcuts import get_object_or_404, redirect, render
 from django.core.paginator import Paginator
 
+from apps.accounts.forms import RegisterForm
 from apps.catalog.models import Card, CardStatus
 
 
@@ -39,7 +41,19 @@ def login_page(request):
     return render(request, "pages/login.html")
 
 def register_page(request):
-    return render(request, "pages/register.html")
+    if request.user.is_authenticated:
+        return redirect("pages:home")
+
+    if request.method == "POST":
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect("pages:home")
+    else:
+        form = RegisterForm()
+
+    return render(request, "pages/register.html", {"form": form})
 
 def about_page(request):
     return render(request, "pages/about.html")
