@@ -11,9 +11,18 @@
                 <li class="nav-item"><a class="nav-link" href="{% url 'pages:about' %}">Biz haqimizda</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'pages:contact' %}">Bog‘lanish</a></li>
             </ul>
-            <div class="d-flex gap-2">
+            <div class="d-flex gap-2 align-items-center">
+                {% if user.is_authenticated %}
+                <span class="text-muted small d-none d-lg-inline">{{ user.first_name }}</span>
+                <a href="#" class="btn btn-outline-primary">Kabinet</a>
+                <form method="post" action="{% url 'pages:logout' %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">Chiqish</button>
+                </form>
+                {% else %}
                 <a href="{% url 'pages:login' %}" class="btn btn-outline-primary">Kirish</a>
-                <a href="{% url 'pages:register' %}" class="btn btn-primary">Ro‘yxatdan o‘tish</a>
+                <a href="{% url 'pages:register' %}" class="btn btn-primary">Ro&lsquo;yxatdan o&lsquo;tish</a>
+                {% endif %}
             </div>
         </div>
     </div>
