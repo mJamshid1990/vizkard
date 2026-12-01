@@ -138,3 +138,5 @@ AUTHENTICATION_BACKENDS = ["apps.accounts.backends.EmailOrPhoneBackend"]
 LOGIN_URL = "pages:login"
 LOGIN_REDIRECT_URL = "pages:home"
 LOGOUT_REDIRECT_URL = "pages:home"
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "Vizkard <noreply@vizkard.uz>"

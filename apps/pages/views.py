@@ -6,6 +6,8 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts.forms import RegisterForm
 from apps.catalog.models import Card, CardStatus
+from apps.accounts.emails import read_verification_token, send_verification_email
+from apps.accounts.models import User
 
 
 def home(request):
@@ -63,6 +65,7 @@ def register_page(request):
         form = RegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
+            send_verification_email(request, user)
             login(request, user)
             return redirect("pages:home")
     else:
@@ -80,3 +83,17 @@ def contact_page(request):
 def logout_page(request):
     logout(request)
     return redirect("pages:home")
+
+def verify_email(request, token):
+    data = read_verification_token(token)
+    user = None
+    if data:
+        user = User.objects.filter(pk=data["uid"], email=data["email"]).first()
+
+    if user is None:
+        return render(request, "pages/email_verify_result.html", {"success": False})
+
+    if not user.email_verified:
+        user.email_verified = True
+        user.save(update_fields=["email_verified"])
+    return render(request, "pages/email_verify_result.html", {"success": True})
